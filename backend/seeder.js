@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { seedAction } from './utils/seedAction.js';
 import users from './data/users.js';
 import products from './data/products.js';
 import User from './models/userModel.js';
@@ -8,7 +8,13 @@ import connectDB from './config/db.js';
 import colors from 'colors';
 import 'dotenv/config';
 
-connectDB();
+const action = seedAction(process.argv.slice(2), process.env.NODE_ENV);
+if (!action) {
+  console.error('Reset refused. Set NODE_ENV=development and pass --confirm-reset only for a disposable database.');
+  process.exit(1);
+}
+
+await connectDB();
 
 const importData = async () => {
   try {
@@ -47,7 +53,7 @@ const destroyData = async () => {
   }
 };
 
-if (process.argv[2] === '-d') {
+if (action === 'destroy') {
   destroyData();
 } else {
   importData();

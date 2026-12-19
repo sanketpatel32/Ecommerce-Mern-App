@@ -8,14 +8,13 @@ import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import Loader from './Loader';
 
 const ProfileForm = () => {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const { userInfo } = useSelector(state => state.auth);
+  const [name, setName] = useState(userInfo?.name ?? '');
+  const [email, setEmail] = useState(userInfo?.email ?? '');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setConfirmShowPassword] = useState(false);
-
-  const { userInfo } = useSelector(state => state.auth);
 
   const [updateProfile, { isLoading: isUpdateProfileLoading }] =
     useProfileMutation();
@@ -38,8 +37,8 @@ const ProfileForm = () => {
       }
       const res = await updateProfile({ name, email, password }).unwrap();
       dispatch(setCredentials({ ...res }));
-      setName('');
-      setEmail('');
+      setName(res.name);
+      setEmail(res.email);
       setPassword('');
       setConfirmPassword('');
       toast.success(res.message);

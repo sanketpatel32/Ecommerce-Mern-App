@@ -16,6 +16,8 @@ npm ci --prefix frontend
 
 Edit the root `.env` using the [configuration example](.env.example). Set `NODE_ENV=development`, `PORT=5000`, `MONGO_URI`, a unique `JWT_SECRET` and a positive `PAGINATION_MAX_LIMIT`. Use test credentials for Razorpay and a development mail account for password resets. Keep these values out of Git.
 
+Keep `RAZORPAY_KEY_SECRET` on the server. Earlier versions returned it from the public checkout configuration route. If you ran one with real credentials, rotate the key pair, update the server environment and clear cached configuration responses before using checkout again.
+
 Start both processes with `npm run dev` from the repository root. Open [the storefront](http://localhost:3000). The frontend proxies API requests to port 5000. For separate terminals, run `npm run server` and `npm run client` from the same directory.
 
 ## Sample data
@@ -29,8 +31,9 @@ The seeder refuses to proceed unless `NODE_ENV` is `development` and the command
 
 ## Checks and builds
 
-- `npm test` runs lightweight tests for cart totals, storage recovery and the reset checks. It requires no database or payment credentials.
-- `npm run build --prefix frontend` creates the React production bundle after installation.
+- `npm test` runs offline tests for cart totals, storage recovery, reset checks and the public payment configuration. It requires no database or payment credentials.
+- `npm test --prefix frontend -- --watchAll=false --runInBand` checks the profile form with a simulated update.
+- `npm run build --prefix frontend` creates the React production bundle after installation. Run it before starting Express in production. Express serves `frontend/build/`, which is generated locally and excluded from Git.
 
 The sample cart uses a shipping fee of ₹10 for nonempty orders up to ₹100 and a 15% tax on items. Saved carts are local to the browser. If storage is unavailable, changes last only until the page reloads.
 

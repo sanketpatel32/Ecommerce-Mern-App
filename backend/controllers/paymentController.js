@@ -2,9 +2,8 @@ import crypto from 'crypto';
 import Razorpay from 'razorpay';
 
 const config = (req, res) =>
-  res.send({
-    razorpayKeyId: process.env.RAZORPAY_KEY_ID,
-    razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET
+  res.set('Cache-Control', 'no-store').json({
+    razorpayKeyId: process.env.RAZORPAY_KEY_ID
   });
 
 const order = async (req, res, next) => {
@@ -36,7 +35,6 @@ const validate = (req, res) => {
     .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
     .update(`${razorpay_order_id}|${razorpay_payment_id}`)
     .digest('hex');
-  // console.log(generatedSignature, razorpay_signature);
 
   if (generatedSignature !== razorpay_signature) {
     res.statusCode = 400;
